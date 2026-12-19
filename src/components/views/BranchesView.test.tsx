@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BranchesView } from "./BranchesView";
+import { useBranchFilterStore } from "../../stores/branchFilterStore";
 import { runQuickCleanup } from "../../utils/cleanupActions";
 
 vi.mock("../sidebar/CurrentBranch", () => ({
@@ -35,6 +36,7 @@ vi.mock("../../stores/repositoryStore", () => ({
 describe("BranchesView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    useBranchFilterStore.setState({ query: "" });
   });
 
   it("renders the current-branch summary", () => {
@@ -79,6 +81,38 @@ describe("BranchesView", () => {
       const btn = screen.getByRole("button", { name: "Prune branches" });
       expect(btn).toBeDisabled();
       expect(btn).toHaveTextContent("Pruning…");
+    });
+  });
+
+  describe("filter input in toolbar", () => {
+    it("renders the filter input in the toolbar row", () => {
+      render(<BranchesView />);
+      const input = screen.getByLabelText("Filter branches and tags") as HTMLInputElement;
+      expect(input).toBeInTheDocument();
+      expect(input).toHaveValue("");
+    });
+
+    it("writes typed text to the branch filter store", () => {
+      render(<BranchesView />);
+      const input = screen.getByLabelText("Filter branches and tags") as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "feat" } });
+      expect(useBranchFilterStore.getState().query).toBe("feat");
+    });
+
+    it("renders a clear button when the filter is non-empty and clears on click", () => {
+      useBranchFilterStore.setState({ query: "feat" });
+      render(<BranchesView />);
+      const clearBtn = screen.getByLabelText("Clear filter");
+      fireEvent.click(clearBtn);
+      expect(useBranchFilterStore.getState().query).toBe("");
+    });
+
+    it("clears the filter on Escape when query has text", () => {
+      useBranchFilterStore.setState({ query: "feat" });
+      render(<BranchesView />);
+      const input = screen.getByLabelText("Filter branches and tags") as HTMLInputElement;
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(useBranchFilterStore.getState().query).toBe("");
     });
   });
 });

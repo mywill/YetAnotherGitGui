@@ -1,33 +1,8 @@
-import { useCallback, useEffect, useRef } from "react";
-import clsx from "clsx";
-import { IconGitBranch, IconSearch } from "@tabler/icons-react";
+import { IconGitBranch } from "@tabler/icons-react";
 import { useRepositoryStore } from "../../stores/repositoryStore";
-import { useBranchFilterStore } from "../../stores/branchFilterStore";
 
 export const CurrentBranch = () => {
   const repositoryInfo = useRepositoryStore((s) => s.repositoryInfo);
-  const query = useBranchFilterStore((s) => s.query);
-  const setQuery = useBranchFilterStore((s) => s.setQuery);
-  const clear = useBranchFilterStore((s) => s.clear);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // Clear filter on unmount so it doesn't leak across view switches.
-  useEffect(() => () => clear(), [clear]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        e.stopPropagation();
-        if (query) {
-          clear();
-        } else {
-          (e.currentTarget as HTMLInputElement).blur();
-        }
-      }
-    },
-    [clear, query]
-  );
 
   if (!repositoryInfo) {
     return null;
@@ -61,37 +36,6 @@ export const CurrentBranch = () => {
           {stateLabel}
         </span>
       )}
-      <div className="branch-filter-wrap relative flex min-w-0 flex-1 items-center pr-1">
-        <span
-          className="text-text-muted pointer-events-none absolute left-1.5 inline-flex size-3 shrink-0 items-center justify-center"
-          aria-hidden="true"
-        >
-          <IconSearch size={10} stroke={1.8} aria-hidden />
-        </span>
-        <input
-          ref={inputRef}
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Filter branches & tags"
-          aria-label="Filter branches and tags"
-          className={clsx(
-            "branch-filter-input text-2xs border-border bg-bg-canvas/60 hover:bg-bg-canvas focus:border-text-muted focus-ring w-full min-w-0 rounded border py-0.5 pr-5 pl-6 font-mono transition-colors duration-150"
-          )}
-        />
-        {query && (
-          <button
-            type="button"
-            onClick={clear}
-            aria-label="Clear filter"
-            className="text-text-muted hover:text-text-primary focus-ring absolute right-0.5 inline-flex size-4 items-center justify-center rounded"
-            tabIndex={-1}
-          >
-            {"×"}
-          </button>
-        )}
-      </div>
     </div>
   );
 };

@@ -256,12 +256,12 @@ describe("BranchTagList", () => {
       expect(sections.length).toBe(3);
     });
 
-    it("has no per-section filter input — filter lives in the CurrentBranch header", () => {
+    it("has no per-section filter input — filter lives in the BranchesView toolbar", () => {
       setupStore();
       render(<BranchTagList />);
 
       // The previous design had three "Filter X" inputs inside each section.
-      // The new unified-filter design moves the input into CurrentBranch, so
+      // The unified-filter design moved the input into BranchesView's toolbar, so
       // BranchTagList itself should render zero inputs.
       expect(screen.queryAllByLabelText(/Filter/).length).toBe(0);
     });

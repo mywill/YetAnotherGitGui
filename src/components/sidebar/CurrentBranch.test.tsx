@@ -1,8 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { CurrentBranch } from "./CurrentBranch";
 import { useRepositoryStore } from "../../stores/repositoryStore";
-import { useBranchFilterStore } from "../../stores/branchFilterStore";
 import { mockStore } from "../../test/mockStores";
 
 // Mock the repository store
@@ -254,50 +253,14 @@ describe("CurrentBranch", () => {
     });
   });
 
-  describe("unified filter input", () => {
-    beforeEach(() => {
-      useBranchFilterStore.setState({ query: "" });
+  it("does not render the filter input (moved to BranchesView toolbar)", () => {
+    setupStore({
+      path: "/test/repo",
+      current_branch: "main",
+      is_detached: false,
+      remotes: [],
     });
-
-    it("writes typed text to the shared branch filter store", () => {
-      setupStore({
-        path: "/test/repo",
-        current_branch: "main",
-        is_detached: false,
-        remotes: [],
-      });
-      render(<CurrentBranch />);
-      const input = screen.getByLabelText("Filter branches and tags") as HTMLInputElement;
-      fireEvent.change(input, { target: { value: "feat" } });
-      expect(useBranchFilterStore.getState().query).toBe("feat");
-    });
-
-    it("renders a clear button when the filter is non-empty and clears on click", () => {
-      useBranchFilterStore.setState({ query: "feat" });
-      setupStore({
-        path: "/test/repo",
-        current_branch: "main",
-        is_detached: false,
-        remotes: [],
-      });
-      render(<CurrentBranch />);
-      const clearBtn = screen.getByLabelText("Clear filter");
-      fireEvent.click(clearBtn);
-      expect(useBranchFilterStore.getState().query).toBe("");
-    });
-
-    it("clears the filter on Escape when query has text", () => {
-      useBranchFilterStore.setState({ query: "feat" });
-      setupStore({
-        path: "/test/repo",
-        current_branch: "main",
-        is_detached: false,
-        remotes: [],
-      });
-      render(<CurrentBranch />);
-      const input = screen.getByLabelText("Filter branches and tags") as HTMLInputElement;
-      fireEvent.keyDown(input, { key: "Escape" });
-      expect(useBranchFilterStore.getState().query).toBe("");
-    });
+    render(<CurrentBranch />);
+    expect(screen.queryByLabelText("Filter branches and tags")).toBeNull();
   });
 });
