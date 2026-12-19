@@ -1,3 +1,10 @@
+## [1.16.3](https://github.com/mywill/YetAnotherGitGui/compare/v1.16.2...v1.16.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **tags:** updated the tags up to make the filter a bit more clear ([e8c8e89](https://github.com/mywill/YetAnotherGitGui/commit/e8c8e893740ffa6611bb53f629a3969b01bee520))
+
 ## [1.16.2](https://github.com/mywill/YetAnotherGitGui/compare/v1.16.1...v1.16.2) (2026-10-30)
 
 
